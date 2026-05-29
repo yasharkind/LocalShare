@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<a href="{{ url_for('chat') }}" class="chat-button">Chat</a>
 
 <head>
     <meta charset="UTF-8">
@@ -9,6 +8,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+	<div class="button-container">
+	<button class="homepage-button">Avatar</button>
+	<button onclick="toggleAvatarVisible()" class="homepage-button">Alias</button>
+	<a href="{{ url_for('chat') }}" class="homepage-button">Chat</a>
+	</div>
+	<div id="avatar-modal" class="modal-container invisible">
+		<div onclick="toggleAvatarVisible()" class="w-full h-full absolute"></div>
+		<div class="avatar-modal corner-16 z-10 flex items-center justify-center">
+			<img src="fetchAvatar()" class="corner-full"></img>
+		</div>
+	</div>
     <div class="container">
         <h1>LocalShare</h1>
 
@@ -74,6 +84,9 @@
         const uploadForm = document.getElementById('upload-form');
         const folderModeCheckbox = document.getElementById('folder-mode');
 
+		let AvatarModal = document.getElementById('avatar-modal');
+		let AliasVisible = document.getElementById('alias-modal');
+
         // Toggle folder mode
         folderModeCheckbox.addEventListener('change', function() {
             if (this.checked) {
@@ -91,6 +104,19 @@
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
             dropArea.addEventListener(eventName, preventDefaults, false);
         });
+
+		function toggleAvatarVisible() {
+			console.log()
+			AvatarModal.classList.contains("invisible") ?
+				AvatarModal.classList.remove("invisible") :
+				AvatarModal.classList.add("invisible") 
+		}
+
+		function fetchAvatar() {
+			fetch("/avatar").then(a => {
+				return a;
+			})
+		}
 
         function preventDefaults(e) {
             e.preventDefault();

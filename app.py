@@ -64,6 +64,13 @@ class ChatMessage(db.Model):
     content = db.Column(db.Text, nullable=False)
     timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
+# User Database model
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ip = db.Column(db.String(45), nullable=False)
+    alias = db.Column(db.String(45), nullable=True)
+    avatar = db.Column(db.String(45), nullable=True)
+
 
 # Routes
 @app.route('/')
@@ -348,6 +355,28 @@ def watch_viewers(file_id):
                 for ip, info in active.items()
             ]
         }
+
+@app.route('/avatar', methods=["POST", "GET"])
+def avatar():
+    default_avatar = "fill in"
+    ip = request.remote_addr or "unknown"
+    user = User.query.filter_by(ip=ip).one_or_none()
+    logger.info(user.ip)
+    if not user:
+        db.session.add(User(ip = ip))
+        db.session.commit()
+        user = User.query.filter_by(ip=ip).one()
+        
+    if request.method == "GET":
+        return user.avatar or default_avatar
+    elif request.method == "POST":
+        new_avatar = request.json["avatar"]
+        User.query.filter(User.id == user.id).update({"avatar": new_avatar})
+        db.session.commit()
+        return "success"
+
+    return {"error":"method not found"}
+
 
 
 # WebSocket handlers
