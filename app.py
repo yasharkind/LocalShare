@@ -244,7 +244,7 @@ def chat_messages():
         'messages': [
             {
                 'id': m.id,
-                'sender': f"{m.sender_ip}:",
+                'sender': f"{User.query.filter(User.ip==m.sender_ip).one_or_none().alias or m.sender_ip}:",
                 'content': m.content,
                 'timestamp': m.timestamp.isoformat()
             }
@@ -356,10 +356,34 @@ def watch_viewers(file_id):
             ]
         }
 
+@app.route('/alias', methods=["POST", "GET"])
+def alias():
+    ip = request.remote_addr or "unknown"
+    if ip == "unknown":
+        return {"error": "unknown"}
+    user = User.query.filter_by(ip=ip).one_or_none()
+    if not user:
+        db.session.add(User(ip = ip))
+        db.session.commit()
+        user = User.query.filter_by(ip = ip).one()
+
+    if request.method == "GET":
+        return {"alias": user.alias or ip}
+
+    if request.method == "POST":
+        new_alias = request.get_json()["new_alias"]
+        User.query.filter(User.id == user.id).update({"alias": new_alias})
+        db.session.commit()
+        return {"success": new_alias}
+
+    return {"error": "method not found"}
+
 @app.route('/avatar', methods=["POST", "GET"])
 def avatar():
     default_avatar = "fill in"
     ip = request.remote_addr or "unknown"
+    if ip == "unknown":
+        return {"avatar": default_avatar}
     user = User.query.filter_by(ip=ip).one_or_none()
     logger.info(user.ip)
     if not user:
@@ -368,12 +392,12 @@ def avatar():
         user = User.query.filter_by(ip=ip).one()
         
     if request.method == "GET":
-        return user.avatar or default_avatar
+        return {"avatar": user.avatar or default_avatar}
     elif request.method == "POST":
         new_avatar = request.json["avatar"]
         User.query.filter(User.id == user.id).update({"avatar": new_avatar})
         db.session.commit()
-        return "success"
+        return {"success": new_avatar}
 
     return {"error":"method not found"}
 

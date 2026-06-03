@@ -195,3 +195,35 @@ footer {
 .justify-center {
 	justify-content: center;
 }
+
+.inline {
+	display: inline;
+}
+
+.gap-4 {
+	gap: 4px;
+}
+
+.p-8 {
+	padding: 8px;
+}
+
+.bg-white {
+	background-color: white;
+}
+
+.h-fit {
+	height: fit-content;
+}
+
+.w-fit {
+	width: fit-content;
+}
+
+.flex-col {
+	flex-flow: column;
+}
+
+.text-lg {
+	font-size: 16px;
+}

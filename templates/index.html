@@ -9,14 +9,24 @@
 </head>
 <body>
 	<div class="button-container">
-	<button class="homepage-button">Avatar</button>
-	<button onclick="toggleAvatarVisible()" class="homepage-button">Alias</button>
+	<button onclick="toggleAvatarVisible()" class="homepage-button">Avatar</button>
+	<button onclick="toggleAliasVisible()" class="homepage-button">Alias</button>
 	<a href="{{ url_for('chat') }}" class="homepage-button">Chat</a>
 	</div>
 	<div id="avatar-modal" class="modal-container invisible">
 		<div onclick="toggleAvatarVisible()" class="w-full h-full absolute"></div>
 		<div class="avatar-modal corner-16 z-10 flex items-center justify-center">
-			<img src="fetchAvatar()" class="corner-full"></img>
+			<img id="avatar" class="corner-full"></img>
+		</div>
+	</div>
+	<div id="alias-modal" class="modal-container invisible">
+		<div onclick="toggleAliasVisible()" class="w-full h-full absolute"></div>
+		<div class="bg-white h-fit w-fit corner-16 z-10 flex flex-col gap-4 items-center justify-center p-8">
+			<center class="gap-4">
+			<h3 class="inline">Current alias: </h3>
+			<input id="alias-input" class="inline" type="text"></input>
+			</center>
+			<center><button onclick="setAlias()" class="homepage-button text-lg">Set</button></center>
 		</div>
 	</div>
     <div class="container">
@@ -84,8 +94,11 @@
         const uploadForm = document.getElementById('upload-form');
         const folderModeCheckbox = document.getElementById('folder-mode');
 
-		let AvatarModal = document.getElementById('avatar-modal');
-		let AliasVisible = document.getElementById('alias-modal');
+		const AvatarModal = document.getElementById('avatar-modal');
+		const AliasModal = document.getElementById('alias-modal');
+		const avatar = document.getElementById("avatar");
+		const aliasInput = document.getElementById("alias-input");
+
 
         // Toggle folder mode
         folderModeCheckbox.addEventListener('change', function() {
@@ -106,18 +119,56 @@
         });
 
 		function toggleAvatarVisible() {
-			console.log()
 			AvatarModal.classList.contains("invisible") ?
 				AvatarModal.classList.remove("invisible") :
 				AvatarModal.classList.add("invisible") 
+
+			fetchAvatar();
+		}
+
+		function toggleAliasVisible() {
+			AliasModal.classList.contains("invisible") ?
+				AliasModal.classList.remove("invisible") :
+				AliasModal.classList.add("invisible") 
+
+
+			fetchAlias();
 		}
 
 		function fetchAvatar() {
 			fetch("/avatar").then(a => {
-				return a;
+				a.json().then(b => {
+					avatar.src = b.avatar
+				})
 			})
 		}
 
+		function setAvatar() {
+			
+		}
+
+		function fetchAlias() {
+			fetch("/alias").then(a => {
+				a.json().then(b => {
+					aliasInput.value = b.alias
+				})
+			})
+		}
+
+		function setAlias() {
+			let new_alias = aliasInput.value;
+			console.log(new_alias);
+			fetch("/alias",
+				{
+					method: "POST",
+        			headers: {'Content-Type': 'application/json'},
+					body: JSON.stringify({
+						"new_alias": new_alias
+					})
+				}
+			)
+		}
+		
         function preventDefaults(e) {
             e.preventDefault();
             e.stopPropagation();
